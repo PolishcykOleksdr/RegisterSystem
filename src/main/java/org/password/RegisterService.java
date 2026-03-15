@@ -17,6 +17,27 @@ public class RegisterService {
         this.users = new ArrayList<>();
     }
 
+    public List<User> getAllUsers(){
+        return users;
+    }
+
+    public User loginUser(String login, String password){
+        System.out.println("LOG:Logging in");
+        for (User user : users) {
+            if(Objects.equals(user.getLogin(), login) && Objects.equals(user.getPassword(), password)){
+                System.out.println("LOG:User is found");
+                return user;
+            }
+        }
+
+        System.out.println("LOG ERROR:User do not exist");
+        throw new UserNotFoundException(
+                String.format(
+                        "User with login %s, and password %s not found", login, password
+                )
+        );
+    }
+
     public String registerUser(String login){
         System.out.println("LOG:Registering...");
 
@@ -47,16 +68,34 @@ public class RegisterService {
         return false;
     }
 
-    public User loginUser(String login, String password){
-        System.out.println("LOG:Logging in");
+    public User updateUser(String login, String password, String newLogin, String newPassword){
+        System.out.println("LOG:Is user exist?");
         for (User user : users) {
             if(Objects.equals(user.getLogin(), login) && Objects.equals(user.getPassword(), password)){
-                System.out.println("LOG:User is found");
+                user.setLogin(newLogin);
+                user.setPassword(newPassword);
+
                 return user;
             }
         }
-        System.out.println("LOG ERROR:User do not exist");
 
+        System.out.println("LOG ERROR:User do not exist");
+        throw new UserNotFoundException(
+                String.format(
+                        "User with login %s, and password %s not found", login, password
+                )
+        );
+    }
+    public void deleteUser(String login, String password){
+        System.out.println("LOG:Is user exist?");
+        for (User user : users) {
+            if(Objects.equals(user.getLogin(), login) && Objects.equals(user.getPassword(), password)){
+                users.remove(user);
+                return;
+            }
+        }
+
+        System.out.println("LOG ERROR:User do not exist");
         throw new UserNotFoundException(
                 String.format(
                         "User with login %s, and password %s not found", login, password
